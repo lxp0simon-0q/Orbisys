@@ -1,0 +1,58 @@
+name: Build Orbisys ISOs
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-ps2-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Orbisys Repo
+        uses: actions/checkout@v4
+
+      - name: Install ISO Mastering Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso isolinux syslinux-utils wget squashfs-tools
+
+      - name: Fetch Base dCore-x86_64 Kernel & RootFS
+        run: |
+          mkdir -p build/iso/boot/isolinux build/rootfs
+          wget -q http://tinycorelinux.net -O build/iso/boot/vmlinuz64
+          wget -q http://tinycorelinux.net -O build/iso/boot/corepure64.gz
+
+      - name: Inject Orbisys Shared & PS2 Configs
+        run: |
+          cd build/rootfs
+          zcat ../iso/boot/corepure64.gz | sudo cpio -idmv
+          sudo mkdir -p home/tc opt
+          sudo cp -r ../../shared-base/opt/* opt/
+          sudo cp ../../editions/ps2/.xsession home/tc/.xsession
+          sudo chmod +x opt/bootlocal.sh home/tc/.xsession
+          find . | sudo cpio -o -H newc | gzip -9 > ../iso/boot/corepure64.gz
+
+      - name: Setup Bootloader & Generate Bootable ISO
+        run: |
+          cp /usr/lib/ISOLINUX/isolinux.bin build/iso/boot/isolinux/
+          cp /usr/lib/syslinux/modules/bios/ldlinux.c32 build/iso/boot/isolinux/
+          cat << 'EOF' > build/iso/boot/isolinux/isolinux.cfg
+          DEFAULT orbisys
+          PROMPT 0
+          TIMEOUT 1
+          LABEL orbisys
+            KERNEL /boot/vmlinuz64
+            INITRD /boot/corepure64.gz
+            APPEND quiet loglevel=0 vga=791
+          EOF
+          xorriso -as mkisofs -o Orbisys-PS2.iso \
+            -b boot/isolinux/isolinux.bin -c boot/isolinux/boot.cat \
+            -no-emul-boot -boot-load-size 4 -boot-info-table \
+            build/iso
+
+      - name: Upload Orbisys-PS2.iso Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbisys-PS2-ISO
+          path: Orbisys-PS2.iso
