@@ -1,5 +1,6 @@
-xorg-all
-libgl1-mesa-dri
+xorg-server
+xf86-video-vesa
+mesa-dri-gallium
 alsa-utils
 unclutter
 pcsx2
