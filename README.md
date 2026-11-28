@@ -17,7 +17,7 @@ Most retro setups just slap a full-screen launcher on top of Windows or a bloate
 
 ### How It Works Under the Hood
 
-* **dCore Base:** Built on Tiny Core's Debian-compatible port (`dCore`), so the core OS loads straight into RAM and boots in a couple of seconds.
+* **Alpine RAM Base:** Built on an ultra-lightweight Alpine Linux netboot kernel (`vmlinuz-lts`), so the core OS loads straight into RAM and boots in a couple of seconds.
 * **No Desktop Environment:** Boots directly into a minimal `Xorg` session running the console BIOS shell full-screen with hardware-accelerated Mesa/Vulkan drivers.
 * **Hidden Linux Access:** Even though it looks and acts like a standalone console, you can still hit `Ctrl + Alt + F2` (or trigger a hidden shortcut) anytime to drop into a real Linux terminal.
 
@@ -28,7 +28,7 @@ Most retro setups just slap a full-screen launcher on top of Windows or a bloate
 ```text
 Orbisys/
 ├── .github/workflows/   # Cloud ISO builders (GitHub Actions)
-├── shared-base/         # Shared dCore kernel, GPU, audio, and controller configs
+├── shared-base/         # Shared alpine kernel, GPU, audio, and controller configs
 └── editions/
     ├── ps2/             # PlayStation 2 BIOS build
     ├── ps1/             # PlayStation 1 BIOS build
