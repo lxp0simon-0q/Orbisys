@@ -12,30 +12,38 @@ jobs:
       - name: Checkout Orbisys Repo
         uses: actions/checkout@v4
 
-      - name: Install ISO Mastering Tools
+      - name: Install ISO & RootFS Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso isolinux syslinux-utils curl file
+          sudo apt-get install -y xorriso isolinux syslinux-utils busybox-static linux-image-generic
 
-      - name: Fetch Base Alpine Netboot Kernel & Initramfs (Fastly CDN)
+      - name: Build Minimal RAM RootFS & Inject Orbisys Configs
         run: |
-          mkdir -p build/iso/boot/isolinux build/rootfs
-          curl -fSL "https://alpinelinux.org" -o build/iso/boot/vmlinuz64
-          curl -fSL "https://alpinelinux.org" -o build/iso/boot/corepure64.gz
-          file build/iso/boot/corepure64.gz | grep -q "gzip compressed data"
+          mkdir -p build/iso/boot/isolinux build/rootfs/{bin,sbin,etc,proc,sys,dev,usr/bin,usr/sbin,home/tc,opt}
+          cp /bin/busybox build/rootfs/bin/busybox
+          for cmd in sh mount umount ls cat echo mkdir cp mv rm chmod sleep clear poweroff reboot; do
+            ln -sf /bin/busybox build/rootfs/bin/$cmd
+          done
 
-      - name: Inject Orbisys Shared & PS2 Configs
-        run: |
-          cd build/rootfs
-          zcat ../iso/boot/corepure64.gz | sudo cpio -idmv
-          sudo mkdir -p home/tc opt
-          sudo cp -r ../../shared-base/opt/* opt/
-          sudo cp ../../editions/ps2/.xsession home/tc/.xsession
-          sudo chmod +x opt/bootlocal.sh home/tc/.xsession
-          find . | sudo cpio -o -H newc | gzip -9 > ../iso/boot/corepure64.gz
+          cp -r shared-base/opt/* build/rootfs/opt/
+          cp editions/ps2/.xsession build/rootfs/home/tc/.xsession
+          chmod +x build/rootfs/opt/bootlocal.sh build/rootfs/home/tc/.xsession
 
-      - name: Setup Bootloader & Generate Bootable ISO
+          cat << 'EOF' > build/rootfs/init
+          #!/bin/sh
+          mount -t proc none /proc
+          mount -t sysfs none /sys
+          mount -t devtmpfs none /dev
+          /opt/bootlocal.sh
+          exec /bin/sh
+          EOF
+          chmod +x build/rootfs/init
+
+          (cd build/rootfs && find . | cpio -o -H newc | gzip -9 > ../iso/boot/orbisys.gz)
+
+      - name: Copy Kernel & Generate Bootable ISO
         run: |
+          sudo cp /boot/vmlinuz-* build/iso/boot/vmlinuz64
           cp /usr/lib/ISOLINUX/isolinux.bin build/iso/boot/isolinux/
           cp /usr/lib/syslinux/modules/bios/ldlinux.c32 build/iso/boot/isolinux/
           cat << 'EOF' > build/iso/boot/isolinux/isolinux.cfg
@@ -44,8 +52,8 @@ jobs:
           TIMEOUT 1
           LABEL orbisys
             KERNEL /boot/vmlinuz64
-            INITRD /boot/corepure64.gz
-            APPEND quiet loglevel=0 vga=791
+            INITRD /boot/orbisys.gz
+            APPEND quiet loglevel=0
           EOF
           xorriso -as mkisofs -o Orbisys-PS2.iso \
             -b boot/isolinux/isolinux.bin -c boot/isolinux/boot.cat \
