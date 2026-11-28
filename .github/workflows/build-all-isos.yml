@@ -15,13 +15,13 @@ jobs:
       - name: Install ISO Mastering Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso isolinux syslinux-utils wget squashfs-tools
+          sudo apt-get install -y xorriso isolinux syslinux-utils curl squashfs-tools
 
-      - name: Fetch Base dCore-x86_64 Kernel & RootFS
+      - name: Fetch Base CorePure64 Kernel & RootFS
         run: |
           mkdir -p build/iso/boot/isolinux build/rootfs
-          wget -q http://tinycorelinux.net -O build/iso/boot/vmlinuz64
-          wget -q http://tinycorelinux.net -O build/iso/boot/corepure64.gz
+          curl -fL "http://ibiblio.org" -o build/iso/boot/vmlinuz64
+          curl -fL "http://ibiblio.org" -o build/iso/boot/corepure64.gz
 
       - name: Inject Orbisys Shared & PS2 Configs
         run: |
