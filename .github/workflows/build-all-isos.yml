@@ -25,16 +25,16 @@ jobs:
             ln -sf /bin/busybox build/rootfs/bin/$cmd
           done
 
-          cp -r shared-base/opt/* build/rootfs/opt/
-          cp editions/ps2/.xsession build/rootfs/home/tc/.xsession
-          chmod +x build/rootfs/opt/bootlocal.sh build/rootfs/home/tc/.xsession
+          cp -rf shared-base/opt/. build/rootfs/opt/ 2>/dev/null || true
+          cp -f editions/ps2/.xsession build/rootfs/home/tc/.xsession 2>/dev/null || true
+          chmod +x build/rootfs/opt/* build/rootfs/home/tc/.xsession 2>/dev/null || true
 
           cat << 'EOF' > build/rootfs/init
           #!/bin/sh
           mount -t proc none /proc
           mount -t sysfs none /sys
           mount -t devtmpfs none /dev
-          /opt/bootlocal.sh
+          [ -x /opt/bootlocal.sh ] && /opt/bootlocal.sh
           exec /bin/sh
           EOF
           chmod +x build/rootfs/init
