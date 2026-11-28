@@ -44,6 +44,7 @@ jobs:
       - name: Copy Kernel & Generate Bootable ISO
         run: |
           sudo cp "$(ls /boot/vmlinuz-* | head -n 1)" build/iso/boot/vmlinuz64
+          sudo chmod 644 build/iso/boot/vmlinuz64
           cp /usr/lib/ISOLINUX/isolinux.bin build/iso/boot/isolinux/
           cp /usr/lib/syslinux/modules/bios/ldlinux.c32 build/iso/boot/isolinux/
           cat << 'EOF' > build/iso/boot/isolinux/isolinux.cfg
