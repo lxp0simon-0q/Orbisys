@@ -20,8 +20,8 @@ jobs:
       - name: Fetch Base CorePure64 Kernel & RootFS
         run: |
           mkdir -p build/iso/boot/isolinux build/rootfs
-          curl -fSL "https://ibiblio.org" -o build/iso/boot/vmlinuz64
-          curl -fSL "https://ibiblio.org" -o build/iso/boot/corepure64.gz
+          curl -fSL -A "Mozilla/5.0" "http://tinycorelinux.net" -o build/iso/boot/vmlinuz64
+          curl -fSL -A "Mozilla/5.0" "http://tinycorelinux.net" -o build/iso/boot/corepure64.gz
           file build/iso/boot/corepure64.gz | grep -q "gzip compressed data"
 
       - name: Inject Orbisys Shared & PS2 Configs
