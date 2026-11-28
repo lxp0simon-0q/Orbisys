@@ -15,13 +15,14 @@ jobs:
       - name: Install ISO Mastering Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso isolinux syslinux-utils curl squashfs-tools
+          sudo apt-get install -y xorriso isolinux syslinux-utils curl file
 
       - name: Fetch Base CorePure64 Kernel & RootFS
         run: |
           mkdir -p build/iso/boot/isolinux build/rootfs
-          curl -fL "http://ibiblio.org" -o build/iso/boot/vmlinuz64
-          curl -fL "http://ibiblio.org" -o build/iso/boot/corepure64.gz
+          curl -fSL "https://ibiblio.org" -o build/iso/boot/vmlinuz64
+          curl -fSL "https://ibiblio.org" -o build/iso/boot/corepure64.gz
+          file build/iso/boot/corepure64.gz | grep -q "gzip compressed data"
 
       - name: Inject Orbisys Shared & PS2 Configs
         run: |
