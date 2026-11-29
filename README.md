@@ -39,7 +39,7 @@ If you specifically want the *real* OSDSYS screen, that has to happen on a real 
 
 ### How It Boots
 
-1. **Alpine kernel + initramfs.** `linux-lts` and a small `apk`-built root filesystem are packed into one compressed cpio archive, so the whole OS lives in RAM (tens of MB) and boots in seconds.
+1. **Alpine kernel + initramfs.** `linux-lts` and a small `apk`-built root filesystem are packed into one compressed cpio archive, so the whole OS lives in RAM and boots in seconds. Budget 2 GB of RAM for this first release — the rootfs is not trimmed yet and the archive lands well over 500 MB. Shrinking it is the next thing on the list.
 2. **`/init`** mounts `/proc`, `/sys`, `/dev`, runs `shared-base/opt/bootlocal.sh` (audio and controller modules, optional chime), then hands over to busybox `init`.
 3. **`/etc/inittab`** starts `orbisys-menu` on `tty1`. That is the console: no getty, no shell prompt, no X.
 4. **Framebuffer, not X.** The menu maps `/dev/fb0` with `mmap`, draws a 640×448 canvas (integer-scaled and letterboxed to your resolution), and reads the keyboard from `/dev/input/event*`. It sets `KD_GRAPHICS` on the VT so the kernel console stops painting over it.
