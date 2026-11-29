@@ -46,7 +46,12 @@ jobs:
       - name: Build bootable ISO
         env:
           EDITION: ${{ matrix.edition }}
-        run: ./editions/${{ matrix.edition }}/make-iso.sh
+        run: |
+          set -o pipefail
+          if ! ./editions/${{ matrix.edition }}/make-iso.sh 2>&1 | tee iso.log; then
+            tail -n 8 iso.log | sed 's/^/::error title=make-iso.sh::/'
+            exit 1
+          fi
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
