@@ -87,17 +87,38 @@ chroot "$ROOTFS" /sbin/depmod -a "$KVER" || {
     exit 1
 }
 
+KERNEL="$ROOTFS/boot/vmlinuz-lts"
+[ -f "$KERNEL" ] || { echo "error: $KERNEL missing; is linux-lts in packages.list?" >&2; exit 1; }
+cp -f "$KERNEL" "$OUTDIR/vmlinuz"
+
 echo "==> trimming"
-for p in "$ROOTFS"/boot/initramfs-* "$ROOTFS"/usr/share/man/* \
-         "$ROOTFS"/usr/share/doc/* "$ROOTFS"/var/cache/apk/*; do
+# Only things nothing on the running system can need: the build-time
+# initramfs, manual pages, package docs, the apk download cache, and the kernel
+# image now that it has been copied out to $OUTDIR.
+#
+# /lib/firmware and /lib/modules are deliberately left alone. Firmware is what
+# makes the Wi-Fi, GPU, audio and Ethernet chips on real machines work, and
+# drivers are what bind them; deleting either only saves space on the machines
+# that then cannot boot properly.
+for p in "$ROOTFS"/boot/initramfs-* "$ROOTFS"/boot/vmlinuz-* \
+         "$ROOTFS"/boot/System.map-* "$ROOTFS"/boot/config-* \
+         "$ROOTFS"/usr/share/man/* "$ROOTFS"/usr/share/doc/* \
+         "$ROOTFS"/usr/share/info/* "$ROOTFS"/var/cache/apk/*; do
     if [ -e "$p" ]; then
         rm -rf "$p"
     fi
 done
 
-KERNEL="$ROOTFS/boot/vmlinuz-lts"
-[ -f "$KERNEL" ] || { echo "error: $KERNEL missing; is linux-lts in packages.list?" >&2; exit 1; }
-cp -f "$KERNEL" "$OUTDIR/vmlinuz"
+# Firmware must survive the trim; fail loudly rather than ship an ISO whose
+# hardware support silently disappeared.
+FW="$ROOTFS/lib/firmware"
+if [ -d "$FW" ]; then
+    MODS=$(ls "$FW" | wc -l)
+    [ "$MODS" -gt 0 ] || { echo "error: $FW is empty after trimming" >&2; exit 1; }
+    echo "    firmware kept: $MODS entries under /lib/firmware"
+else
+    echo "    warning: no $FW (packages.list installs none)" >&2
+fi
 
 echo "==> initramfs"
 ( cd "$ROOTFS" && find . -print | cpio -o -H newc ) > "$OUTDIR/initramfs.cpio"
@@ -106,6 +127,7 @@ rm -f "$OUTDIR/initramfs.cpio"
 
 echo "==> done"
 du -h "$OUTDIR/vmlinuz" "$OUTDIR/initramfs.gz" | sed 's/^/    /'
+[ -d "$ROOTFS/lib/firmware" ] && du -sh "$ROOTFS/lib/firmware" | sed 's/^/    kept: /'
 
 # Running in the bootstrap container as root: give the checkout back to the
 # user who started the build, or the next step cannot touch build/.
