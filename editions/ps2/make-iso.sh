@@ -3,8 +3,8 @@
 #
 #   ./editions/ps2/build.sh && ./editions/ps2/make-iso.sh
 #
-# Needs xorriso and syslinux/isolinux (Debian/Ubuntu: xorriso isolinux
-# syslinux-utils; Alpine: apk add xorriso syslinux).
+# Needs xorriso and the syslinux/isolinux boot files (Debian/Ubuntu:
+# xorriso isolinux syslinux-common; Alpine: apk add xorriso syslinux).
 
 set -eu
 
@@ -56,7 +56,7 @@ LDLINUX=$(find_asset ldlinux.c32 \
                     /usr/lib/syslinux/modules/bios/ldlinux.c32 \
                     /usr/share/syslinux/ldlinux.c32 \
                     /usr/lib/syslinux/ldlinux.c32) || {
-    echo "error: ldlinux.c32 not found (install syslinux-utils / syslinux)" >&2
+    echo "error: ldlinux.c32 not found (install syslinux-common / syslinux)" >&2
     ls /usr/lib/ISOLINUX /usr/share/syslinux /usr/lib/syslinux 2>/dev/null | head -20 >&2
     exit 1
 }

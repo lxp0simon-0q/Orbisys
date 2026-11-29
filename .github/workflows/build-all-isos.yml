@@ -41,7 +41,9 @@ jobs:
       - name: Install ISO tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xorriso isolinux syslinux-utils
+          # syslinux-common is where ldlinux.c32 lives on Debian/Ubuntu;
+          # isolinux alone only ships isolinux.bin and the hybrid MBR.
+          sudo apt-get install -y --no-install-recommends xorriso isolinux syslinux-common syslinux-utils
 
       - name: Build bootable ISO
         env:

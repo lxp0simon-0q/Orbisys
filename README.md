@@ -86,7 +86,7 @@ Push to `main`, open a pull request, or run the workflow manually. The ISO lands
 
 ```sh
 ./editions/ps2/build.sh      # rootfs + menu binary (runs inside alpine:3.20)
-./editions/ps2/make-iso.sh   # needs xorriso + isolinux
+./editions/ps2/make-iso.sh   # needs xorriso + isolinux + syslinux-common
 ```
 
 `build.sh` detects that your host is not Alpine and re-executes itself in an `alpine:3.20` container, so the musl-linked menu binary always matches the runtime.
