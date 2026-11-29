@@ -30,7 +30,13 @@ jobs:
       - name: Build rootfs and menu (Alpine, inside Docker)
         env:
           EDITION: ${{ matrix.edition }}
-        run: ./editions/${{ matrix.edition }}/build.sh
+        run: |
+          set -o pipefail
+          # Tee the log so a failure can be surfaced as an annotation below.
+          if ! ./editions/${{ matrix.edition }}/build.sh 2>&1 | tee build.log; then
+            tail -n 8 build.log | sed 's/^/::error title=build.sh::/'
+            exit 1
+          fi
 
       - name: Install ISO tools
         run: |
