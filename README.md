@@ -2,6 +2,8 @@
 
 A lightweight Linux image that boots your PC straight into a classic console menu — no desktop, no taskbar, no window manager, and **no emulator**.
 
+> **⚠️ Experimental release.** This is a preview (`v0.1.0-experimental`). It has not yet been booted on real hardware by the maintainer, the ISO is produced by CI on every push, and things may break. Expect rough edges, and do not put it on a machine you care about without a backup.
+
 Most retro setups slap a full-screen launcher on top of Windows or a bloated Linux desktop. Orbisys strips all of that out: the machine powers on and lands in the console menu, drawn natively into the framebuffer.
 
 ![Orbisys-PS2 main menu](docs/main.png)
