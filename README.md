@@ -96,7 +96,7 @@ Push to `main`, open a pull request, or run the workflow manually. The ISO lands
 Everything `build.sh` does, by hand, on any Alpine machine:
 
 ```sh
-apk add gcc musl-dev
+apk add gcc musl-dev linux-headers
 
 # 1. the native menu
 mkdir -p build
@@ -116,7 +116,7 @@ cp -R shared-base/. build/ps2-rootfs/
 cp build/orbisys-menu build/ps2-rootfs/usr/bin/orbisys-menu
 chmod 0755 build/ps2-rootfs/usr/bin/orbisys-menu \
            build/ps2-rootfs/init build/ps2-rootfs/opt/bootlocal.sh
-chroot build/ps2-rootfs /sbin/depmod -a
+chroot build/ps2-rootfs /sbin/depmod -a "$(ls build/ps2-rootfs/lib/modules | head -n1)"
 
 # 4. kernel + initramfs
 mkdir -p build/ps2

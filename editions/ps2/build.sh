@@ -41,7 +41,9 @@ PKG_LIST="editions/$EDITION/packages.list"
 [ -f "$PKG_LIST" ] || { echo "error: no $PKG_LIST" >&2; exit 1; }
 
 echo "==> toolchain (build-only, not installed into the image)"
-apk add --no-cache --virtual .orbisys-build gcc musl-dev >/dev/null
+# linux-headers is required: the menu includes <linux/fb.h>, <linux/input.h>,
+# <linux/kd.h> and <linux/vt.h>, which gcc/musl-dev do not ship.
+apk add --no-cache --virtual .orbisys-build gcc musl-dev linux-headers >/dev/null
 
 echo "==> compiling orbisys-menu"
 mkdir -p build "$OUTDIR"
@@ -73,8 +75,12 @@ cp -f build/orbisys-menu "$ROOTFS/usr/bin/orbisys-menu"
 chmod 0755 "$ROOTFS/usr/bin/orbisys-menu" "$ROOTFS/init" "$ROOTFS/opt/bootlocal.sh"
 
 echo "==> module dependency map"
-chroot "$ROOTFS" /sbin/depmod -a || {
-    echo "error: depmod failed inside the rootfs; modules would not load" >&2
+# Inside the container uname reports the build host's kernel, so depmod must be
+# told which kernel the modules belong to or it maps the wrong (empty) tree.
+KVER=$(ls "$ROOTFS/lib/modules" 2>/dev/null | head -n 1)
+[ -n "$KVER" ] || { echo "error: $ROOTFS/lib/modules is empty; is linux-lts in $PKG_LIST?" >&2; exit 1; }
+chroot "$ROOTFS" /sbin/depmod -a "$KVER" || {
+    echo "error: depmod failed for kernel $KVER; modules would not load" >&2
     exit 1
 }
 
