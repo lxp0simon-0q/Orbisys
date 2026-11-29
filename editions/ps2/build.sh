@@ -23,9 +23,12 @@ if ! command -v apk >/dev/null 2>&1; then
         echo "error: this script needs Docker, or an Alpine host with apk" >&2
         exit 1
     fi
+    # The container runs as root, so it is told who should own the output and
+    # hands build/ back at the end; otherwise make-iso.sh cannot write there.
     exec docker run --rm \
         -v "$REPO:/src" -w /src \
         -e EDITION="$EDITION" \
+        -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
         alpine:3.20 sh "editions/$EDITION/build.sh"
 fi
 
@@ -103,4 +106,11 @@ rm -f "$OUTDIR/initramfs.cpio"
 
 echo "==> done"
 du -h "$OUTDIR/vmlinuz" "$OUTDIR/initramfs.gz" | sed 's/^/    /'
+
+# Running in the bootstrap container as root: give the checkout back to the
+# user who started the build, or the next step cannot touch build/.
+if [ -n "${HOST_UID:-}" ] && [ "$(id -u)" = 0 ]; then
+    chown -R "$HOST_UID:${HOST_GID:-$HOST_UID}" build 2>/dev/null || true
+fi
+
 echo "    next: ./editions/$EDITION/make-iso.sh"

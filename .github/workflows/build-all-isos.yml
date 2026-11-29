@@ -38,6 +38,11 @@ jobs:
             exit 1
           fi
 
+      - name: Take ownership of the build output
+        # The rootfs is produced by a rootful container; make sure the ISO step
+        # can write next to it even if the in-container handover did not run.
+        run: sudo chown -R "$(id -u):$(id -g)" build
+
       - name: Install ISO tools
         run: |
           sudo apt-get update
