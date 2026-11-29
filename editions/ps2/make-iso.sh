@@ -32,16 +32,32 @@ find_file() {
     return 1
 }
 
-ISOLINUX_BIN=$(find_file /usr/lib/ISOLINUX/isolinux.bin \
+# Every distro parks the syslinux pieces somewhere else (Debian/Ubuntu keep the
+# .c32 modules in /usr/lib/ISOLINUX, Alpine in /usr/share/syslinux), so try the
+# usual places first and then search the package trees.
+find_asset() {
+    name=$1
+    shift
+    path=$(find_file "$@") && { echo "$path"; return 0; }
+    path=$(find /usr /lib -name "$name" -type f 2>/dev/null | head -n 1)
+    [ -n "$path" ] && { echo "$path"; return 0; }
+    return 1
+}
+
+ISOLINUX_BIN=$(find_asset isolinux.bin \
+                         /usr/lib/ISOLINUX/isolinux.bin \
                          /usr/share/syslinux/isolinux.bin \
                          /usr/lib/syslinux/bios/isolinux.bin) || {
     echo "error: isolinux.bin not found (install the isolinux package)" >&2
     exit 1
 }
-LDLINUX=$(find_file /usr/lib/syslinux/modules/bios/ldlinux.c32 \
+LDLINUX=$(find_asset ldlinux.c32 \
+                    /usr/lib/ISOLINUX/ldlinux.c32 \
+                    /usr/lib/syslinux/modules/bios/ldlinux.c32 \
                     /usr/share/syslinux/ldlinux.c32 \
                     /usr/lib/syslinux/ldlinux.c32) || {
     echo "error: ldlinux.c32 not found (install syslinux-utils / syslinux)" >&2
+    ls /usr/lib/ISOLINUX /usr/share/syslinux /usr/lib/syslinux 2>/dev/null | head -20 >&2
     exit 1
 }
 
@@ -72,7 +88,8 @@ LABEL debug
 EOF
 
 # Optional hybrid MBR so the same ISO also works from a USB stick.
-ISOHDPFX=$(find_file "$(dirname "$ISOLINUX_BIN")/isohdpfx.bin" \
+ISOHDPFX=$(find_asset isohdpfx.bin \
+                     "$(dirname "$ISOLINUX_BIN")/isohdpfx.bin" \
                      /usr/lib/ISOLINUX/isohdpfx.bin \
                      /usr/share/syslinux/isohdpfx.bin) || ISOHDPFX=""
 
