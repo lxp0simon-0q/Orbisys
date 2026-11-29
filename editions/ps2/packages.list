@@ -1,6 +1,16 @@
-xorg-server
-xf86-video-vesa
-mesa-dri-gallium
+# Runtime packages installed into the Orbisys-PS2 root filesystem.
+# One Alpine package per line; comments and blank lines are ignored.
+#
+# The kernel (linux-lts) is listed here too: build.sh takes vmlinuz-lts and
+# /lib/modules out of the finished rootfs, so there is no second kernel source
+# and no "pick whatever /boot has lying around" guessing.
+#
+# There is deliberately no Xorg, no Mesa and no emulator: orbisys-menu draws
+# straight to /dev/fb0 and reads /dev/input/event* directly.
+
+alpine-base
+linux-lts
+kmod
 alsa-utils
-unclutter
-pcsx2
+e2fsprogs
+dosfstools

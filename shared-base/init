@@ -1,0 +1,18 @@
+#!/bin/sh
+# Orbisys /init — PID 1 inside the booted initramfs root filesystem.
+#
+# Keeps the boot minimal on purpose: mount the pseudo filesystems, load the
+# shared-base tuning, then hand over to busybox init, which starts
+# /usr/bin/orbisys-menu on tty1 and a root shell on tty2 (see /etc/inittab).
+
+mount -t proc     proc     /proc
+mount -t sysfs    sysfs    /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs tmpfs /dev
+mkdir -p /dev/pts /dev/shm /run
+mount -t devpts   devpts   /dev/pts 2>/dev/null
+mount -t tmpfs    tmpfs    /dev/shm 2>/dev/null
+mount -t tmpfs    tmpfs    /run     2>/dev/null
+
+[ -x /opt/bootlocal.sh ] && /opt/bootlocal.sh
+
+exec /bin/busybox init

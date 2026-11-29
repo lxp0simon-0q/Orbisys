@@ -1,0 +1,7 @@
+# build output
+build/
+*.iso
+*.iso.sha256
+
+# local render debug dumps from `orbisys-menu --render`
+*.ppm

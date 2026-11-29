@@ -1,0 +1,13 @@
+# /etc/inittab — Orbisys
+#
+# tty1 is the console itself: the native menu owns the framebuffer.
+# tty2/tty3 are the hidden Linux escape hatch, a passwordless root shell.
+#   from the menu:  Alt + F2
+#   from anywhere:  Ctrl + Alt + F2     (Ctrl + Alt + F1 returns to the menu)
+
+tty1::respawn:/usr/bin/orbisys-menu
+tty2::respawn:/sbin/getty -n -l /bin/sh 38400 tty2
+tty3::respawn:/sbin/getty -n -l /bin/sh 38400 tty3
+
+::shutdown:/bin/umount -a -r
+::restart:/sbin/init
